@@ -25,6 +25,9 @@ elements = [
     ("Nedelec2", "N2E", "legendre", 0),
     ("Regge", "Regge", "integral", 0),
     ("Hellan-Herrmann-Johnson", "HHJ", None, 0),
+    # Basix has no BDFM element, but the DOFs on facets are the same as BDM's, and only
+    # DOFs on sub-entities are compared
+    ("BDFM", "BDM", "legendre", 0),
 ]
 
 
