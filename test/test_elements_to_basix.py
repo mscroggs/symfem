@@ -44,7 +44,7 @@ def test_element(
     if order == 0:
         pytest.skip()
 
-    if element_type in ["transition", "GLS", "Bernardi-Raugel"]:
+    if element_type in ["transition", "GLS", "Bernardi-Raugel", "FS"]:
         pytest.xfail("Cannot convert this element type to a Basix element")
 
     element = create_element(cell_type, element_type, order, **kwargs)
@@ -65,4 +65,4 @@ def test_element(
         assert basix_element.value_shape == list(element.range_shape)
 
     code_string = generate_basix_element_code(element)
-    exec(code_string)
+    exec(code_string)  # noqa: S102
