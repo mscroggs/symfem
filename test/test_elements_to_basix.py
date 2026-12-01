@@ -44,7 +44,7 @@ def test_element(
     if order == 0:
         pytest.skip()
 
-    if element_type in ["transition", "GLS", "Bernardi-Raugel"]:
+    if element_type in ["transition", "GLS", "Bernardi-Raugel", "FS"]:
         pytest.xfail("Cannot convert this element type to a Basix element")
 
     element = create_element(cell_type, element_type, order, **kwargs)
