@@ -330,24 +330,17 @@ class TNTcurl(CiarletElement):
                     poly.pop(7)
                     poly.pop(4)
         elif reference.name == "prism":
-            poly += prism_polynomial_set_vector(reference.tdim, reference.tdim, order-1)
-            for pl in polynomial_set_1d(2,order-1)[-order:]:
-                poly.append(VectorFunction([x[1],-x[0],0])*pl)
-                poly.append(VectorFunction([x[1],-x[0],0])*pl*x[2])
-#            for i in range(order):
-#                poly.append(VectorFunction([x[1],-x[0],0])*x[0]**i*x[1]**(order-i-1))
-#                poly.append(VectorFunction([x[1],-x[0],0])*x[0]**i*x[1]**(order-i-1)*x[2])
-            for pl in polynomial_set_1d(2,order)[-order-1:]:
-                poly.append(VectorFunction([0,0,pl]).curl().cross(VectorFunction([x[0],x[1],x[2]]))*x[2]**(order-1))  # modified from Cockburn & Fu
-                poly.append(ScalarFunction(x[2]*pl).grad(3)) # P~_order(x[0],x[1])*x[2]
-#            for i in range(order+1):
-#                poly.append(VectorFunction([0,0,x[0]**i*x[1]**(order-i)]).curl().cross(VectorFunction([x[0],x[1],x[2]]))*x[2]**(order-1))  # modified from Cockburn & Fu
-#                poly.append(ScalarFunction(x[0]**i*x[1]**(order-i)*x[2]).grad(3)) # P~_order(x[0],x[1])*x[2]
-            if order > 1:
-                for pl in polynomial_set_1d(2, 1)[1:]:  
-                    poly.append(ScalarFunction(x[2]**order*pl).grad(3))  # P_1(x[0],x[1])*x[2]**order
-                poly.append(VectorFunction([x[1],-x[0],0])*x[2]**order)
-                    
+            tt=2*x[2]-1
+            lam=[1-x[0]-x[1],x[0],x[1]]
+            poly+=prism_polynomial_set_vector(3,3,order-1)
+            poly+=[VectorFunction([x[1],-x[0],0])*pl*z for pl in polynomial_set_1d(2,order-1)[-order:] for z in (1,x[2])]
+            poly+=[ScalarFunction(x[2]*pl).grad(3) for pl in polynomial_set_1d(2,order)[-order-1:]]
+            if order>1:
+                for pl in [(1-lam[i])**(order-order%2)*(lam[i-2]-lam[i-1])**(order%2)-(lam[i-2]-lam[i-1])**order if i<3 else lam[0]*lam[1]*lam[2]*(lam[1]-lam[2])**(i-3)*(lam[2]-lam[0])**(order-i) for i in range(order+1)]:
+                    poly.append(VectorFunction([0,0,pl]).curl().cross(VectorFunction(x))*tt**(order-1))
+                poly+=[ScalarFunction(x[2]**order*pl).grad(3) for pl in polynomial_set_1d(2,1)[1:]]+[VectorFunction([x[1],-x[0],0])*x[2]**order]
+            else:
+                poly+=[VectorFunction([0,0,x[0]]),VectorFunction([0,0,x[1]])]
         dofs: ListOfFunctionals = []
         dofs += make_integral_moment_dofs(reference, edges=(TangentIntegralMoment, Q, order - 1, {"variant": variant}))
 
