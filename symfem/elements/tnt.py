@@ -60,10 +60,15 @@ def b(k: int, v: sympy.core.symbol.Symbol) -> ScalarFunction:
         The function B_k
     """
     if k == 1:
-        return p(k, v) / (4 + k - 2)
-    return (p(k, v) - p(k - 2, v)) / (4 + k - 2)
+        return p(k, v) / (4 * k - 2)
+    return (p(k, v) - p(k - 2, v)) / (4 * k - 2)
 
-
+def hb(k,s,u):
+    P=[1,s]
+    for m in range(2,k+1):
+        P.append(((2*m-1)*s*P[-1]-(m-1)*u**2*P[-2])/m)
+    return (P[k]-u**2*P[k-2])/(4*k-2)
+    
 class TNT(CiarletElement):
     """TiNiest Tensor scalar finite element."""
 
@@ -270,8 +275,15 @@ class TNTcurl(CiarletElement):
             for kk in range(0,order,max(order-1,1)):
                 poly.append(VectorFunction([1,0,x[0]/(1-x[2])])*pol[order-1-kk+1])
                 poly.append(VectorFunction([0,1,x[1]/(1-x[2])])*pol[(order-1-kk+1)*(order+1)])
-            for kk in range(max(order-2,0),order-1):
-                poly.append(VectorFunction([-pol[(kk+1)*(order+1)+kk+2],pol[(kk+2)*(order+1)+kk+1],0]))
+#            for kk in range(max(order-2,0),order-1):
+#                poly.append(VectorFunction([-pol[(kk+1)*(order+1)+kk+2],pol[(kk+2)*(order+1)+kk+1],0]))
+            if order>1:
+                pu=p(order-1,x[0]/(1-x[2]))
+                bu=b(order,x[0]/(1-x[2]))
+                pv=p(order-1,x[1]/(1-x[2]))
+                bv=b(order,x[1]/(1-x[2]))
+                poly.append(VectorFunction([-pu*bv,bu*pv,x[1]*bu*pv/(1-x[2])-x[0]*pu*bv/(1-x[2])])*(1-x[2])**order)
+
 
 #                poly.append(VectorFunction([-pol[(order+1)+2],pol[2*(order+1)+1],0]))
 
@@ -330,14 +342,15 @@ class TNTcurl(CiarletElement):
                     poly.pop(7)
                     poly.pop(4)
         elif reference.name == "prism":
-            tt=2*x[2]-1
+
+
             lam=[1-x[0]-x[1],x[0],x[1]]
             poly+=prism_polynomial_set_vector(3,3,order-1)
             poly+=[VectorFunction([x[1],-x[0],0])*pl*z for pl in polynomial_set_1d(2,order-1)[-order:] for z in (1,x[2])]
             poly+=[ScalarFunction(x[2]*pl).grad(3) for pl in polynomial_set_1d(2,order)[-order-1:]]
             if order>1:
-                for pl in [(1-lam[i])**(order-order%2)*(lam[i-2]-lam[i-1])**(order%2)-(lam[i-2]-lam[i-1])**order if i<3 else lam[0]*lam[1]*lam[2]*(lam[1]-lam[2])**(i-3)*(lam[2]-lam[0])**(order-i) for i in range(order+1)]:
-                    poly.append(VectorFunction([0,0,pl]).curl().cross(VectorFunction(x))*tt**(order-1))
+                for pl in [hb(order,lam[i-2]-lam[i-1],1-lam[i]) for i in range(3)]+[lam[0]*lam[1]*lam[2]*(lam[1]-lam[2])**(i-3)*(lam[2]-lam[0])**(order-i) for i in range(3,order+1)]:
+                    poly.append(VectorFunction([0,0,p(order-1,x[2])*pl])-ScalarFunction(pl).grad(3)*b(order,x[2]))
                 poly+=[ScalarFunction(x[2]**order*pl).grad(3) for pl in polynomial_set_1d(2,1)[1:]]+[VectorFunction([x[1],-x[0],0])*x[2]**order]
             else:
                 poly+=[VectorFunction([0,0,x[0]]),VectorFunction([0,0,x[1]])]
@@ -470,7 +483,7 @@ class TNTcurl(CiarletElement):
     min_order = 0
     continuity = "H(curl)"
     value_type = "vector"
-    last_updated = "2026.1"
+    last_updated = "2026.12.5"
 
 
 class TNTdiv(CiarletElement):
@@ -503,8 +516,15 @@ class TNTdiv(CiarletElement):
             for kk in range(0,order,max(order-1,1)):
                 poly.append((VectorFunction([1,0,x[0]/(1-x[2])])*pol[order-1-kk+1]).curl())
                 poly.append((VectorFunction([0,1,x[1]/(1-x[2])])*pol[(order-1-kk+1)*(order+1)]).curl())
-            for kk in range(max(order-2,0),order-1):
-                poly.append(VectorFunction([-pol[(kk+1)*(order+1)+kk+2],pol[(kk+2)*(order+1)+kk+1],0]).curl())
+#            for kk in range(max(order-2,0),order-1):
+#                poly.append(VectorFunction([-pol[(kk+1)*(order+1)+kk+2],pol[(kk+2)*(order+1)+kk+1],0]).curl())
+            if order>1:
+                pu=p(order-1,x[0]/(1-x[2]))
+                bu=b(order,x[0]/(1-x[2]))
+                pv=p(order-1,x[1]/(1-x[2]))
+                bv=b(order,x[1]/(1-x[2]))
+                poly.append((VectorFunction([-pu*bv,bu*pv,x[1]*bu*pv/(1-x[2])-x[0]*pu*bv/(1-x[2])])*(1-x[2])**order).curl())                
+                
         elif reference.name in ["quadrilateral", "hexahedron"]:
             poly += quolynomial_set_vector(reference.tdim, reference.tdim, order-1)
             if reference.tdim == 2:
@@ -645,4 +665,4 @@ class TNTdiv(CiarletElement):
     min_order = 0
     continuity = "H(div)"
     value_type = "vector"
-    last_updated = "2026.1"
+    last_updated = "2026.12.5"
