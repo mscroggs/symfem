@@ -2160,6 +2160,28 @@ class InnerProductIntegralMoment(IntegralMoment):
             * self.integral_domain.jacobian()
         )
 
+    def _jacobian_tex(self) -> tuple[str, list[str]]:
+        """Get TeX for the factor that dot() multiplies the integrand by.
+
+        dot() multiplies by the Jacobian of the sub-entity, on top of the measure
+        used by the integral. For an edge this is its length; for a triangular face
+        it is twice its area; for a quadrilateral face it is its area; for a
+        tetrahedron it is six times its volume.
+
+        Returns:
+            TeX for the factor, and a list containing its definition
+        """
+        domain = self.integral_domain
+        entity = self.entity_tex()
+        if domain.tdim == self.reference.tdim and domain.jacobian() == 1:
+            return "", []
+        if domain.tdim == 1:
+            return f"|{{{entity}}}|", [f"\\(|{{{entity}}}|\\) is the length of \\({entity}\\)"]
+        measure = "area" if domain.tdim == 2 else "volume"
+        definition = [f"\\(|{{{entity}}}|\\) is the {measure} of \\({entity}\\)"]
+        scale = {"triangle": "2", "tetrahedron": "6"}.get(domain.name, "")
+        return f"{scale}|{{{entity}}}|", definition
+
     def dof_direction(self) -> PointType | None:
         """Get the direction of the DOF.
 
@@ -2184,10 +2206,12 @@ class InnerProductIntegralMoment(IntegralMoment):
         desc += f"\\displaystyle\\int_{{{entity}}}"
         if self.f != 1:
             desc += "(" + _to_tex(self.f, True) + ")"
+        jac_tex, jac_def = self._jacobian_tex()
+        desc += jac_tex
         desc += _to_tex(self.inner_with_left) + "^{\\text{t}}"
         desc += "\\boldsymbol{V}"
         desc += _to_tex(self.inner_with_right)
-        return desc, [entity_def]
+        return desc, [entity_def] + jac_def
 
     def discrete(self, poly_degree: int) -> DiscreteDof:
         """Get points and weights that define this DOF discretely.
@@ -2254,12 +2278,14 @@ class NormalInnerProductIntegralMoment(InnerProductIntegralMoment):
         desc += f"\\displaystyle\\int_{{{entity}}}"
         if self.f != 1:
             desc += "(" + _to_tex(self.f, True) + ")"
-        desc += f"|{{{entity}}}|"
+        jac_tex, jac_def = self._jacobian_tex()
+        desc += jac_tex
         desc += "\\hat{\\boldsymbol{n}}^{\\text{t}}" + f"_{{{entity_n}}}"
         desc += "\\mathbf{V}"
         desc += "\\hat{\\boldsymbol{n}}" + f"_{{{entity_n}}}"
         return desc, [
             entity_def,
+            *jac_def,
             f"\\(\\hat{{\\boldsymbol{{n}}}}_{{{entity_n}}}\\) is the normal to facet {entity_n}",
         ]
 
