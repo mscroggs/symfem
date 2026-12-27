@@ -2,16 +2,17 @@
 
 import typing
 from enum import Enum
-from symfem.finite_element import FiniteElement, CiarletElement
-from symfem.functionals import BaseFunctional
-from symfem.symbols import x
-from symfem.piecewise_functions import PiecewiseFunction
-from symfem.polynomials import degree
 
-import numpy as np
-import numpy.typing as npt
 import basix
 import basix.ufl
+import numpy as np
+import numpy.typing as npt
+
+from symfem.finite_element import CiarletElement, FiniteElement
+from symfem.functionals import BaseFunctional
+from symfem.piecewise_functions import PiecewiseFunction
+from symfem.polynomials import degree
+from symfem.symbols import x
 
 sobolev_spaces = {
     "L2": basix.SobolevSpace.L2,
@@ -94,6 +95,15 @@ def _create_custom_element_args(
         if isinstance(p, PiecewiseFunction):
             raise NotImplementedError(
                 "Conversion to Basix element not implemented for macro elements"
+            )
+    for dim in range(element.reference.tdim + 1):
+        counts = {
+            len(element.entity_dofs(dim, i)) for i in range(element.reference.sub_entity_count(dim))
+        }
+        if len(counts) > 1:
+            raise NotImplementedError(
+                "Conversion to Basix element not implemented for elements with different "
+                "numbers of DOFs on sub-entities of the same dimension"
             )
 
     map_name = element.dofs[0].mapping
