@@ -51,7 +51,11 @@ class BaseQuadratureRule(ABC):
             vars: The variables to integrate with repect to
         """
         f = parse_function_input(f_in)
-        return sum(w * f.subs(vars, p) for p, w in zip(self.points, self.weights))
+        terms = [f.subs(vars, p) * w for p, w in zip(self.points, self.weights)]
+        out = terms[0]
+        for term in terms[1:]:
+            out += term
+        return out
 
 
 class QuadratureRule(BaseQuadratureRule):
