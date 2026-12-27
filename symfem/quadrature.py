@@ -267,6 +267,38 @@ def legendre(n: int) -> QuadratureRule:
             [[(5 - sympy.sqrt(15)) / 10], [sympy.Rational(1, 2)], [(5 + sympy.sqrt(15)) / 10]],
             [sympy.Rational(5, 18), sympy.Rational(4, 9), sympy.Rational(5, 18)],
         )
+    if n == 4:
+        return QuadratureRule(
+            [
+                [(1 - sympy.sqrt((3 + 2 * sympy.sqrt(sympy.Rational(6, 5))) / 7)) / 2],
+                [(1 - sympy.sqrt((3 - 2 * sympy.sqrt(sympy.Rational(6, 5))) / 7)) / 2],
+                [(1 + sympy.sqrt((3 - 2 * sympy.sqrt(sympy.Rational(6, 5))) / 7)) / 2],
+                [(1 + sympy.sqrt((3 + 2 * sympy.sqrt(sympy.Rational(6, 5))) / 7)) / 2],
+            ],
+            [
+                (18 - sympy.sqrt(30)) / 72,
+                (18 + sympy.sqrt(30)) / 72,
+                (18 + sympy.sqrt(30)) / 72,
+                (18 - sympy.sqrt(30)) / 72,
+            ],
+        )
+    if n == 5:
+        return QuadratureRule(
+            [
+                [(1 - sympy.sqrt((5 + 2 * sympy.sqrt(sympy.Rational(10, 7))) / 9)) / 2],
+                [(1 - sympy.sqrt((5 - 2 * sympy.sqrt(sympy.Rational(10, 7))) / 9)) / 2],
+                [sympy.Rational(1, 2)],
+                [(1 + sympy.sqrt((5 - 2 * sympy.sqrt(sympy.Rational(10, 7))) / 9)) / 2],
+                [(1 + sympy.sqrt((5 + 2 * sympy.sqrt(sympy.Rational(10, 7))) / 9)) / 2],
+            ],
+            [
+                (322 - 13 * sympy.sqrt(70)) / 1800,
+                (322 + 13 * sympy.sqrt(70)) / 1800,
+                sympy.Rational(64, 225),
+                (322 + 13 * sympy.sqrt(70)) / 1800,
+                (322 - 13 * sympy.sqrt(70)) / 1800,
+            ],
+        )
     raise NotImplementedError()
 
 

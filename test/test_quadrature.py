@@ -38,7 +38,7 @@ def test_radau(order):
     assert allequal(poly.integrate((x, 0, 1)), qr.integrate(poly, (x,)))
 
 
-@pytest.mark.parametrize("order", range(1, 4))
+@pytest.mark.parametrize("order", range(1, 6))
 def test_legendre(order):
     qr = quadrature.legendre(order)
 

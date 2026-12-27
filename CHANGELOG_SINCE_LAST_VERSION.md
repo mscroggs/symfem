@@ -2,3 +2,5 @@
 - Add AbstractQuadratureRule for quadrature with points represented by variables
 - Associate the DOFs of the Fortin-Soulie element with the correct edges
 - Use the Gauss-Legendre points of the edges in the Fortin-Soulie element, as in the original paper
+- Use the Gauss-Legendre points of the edges in the Crouzeix-Raviart element, and make this the default variant
+- Add 4 and 5 point Gauss-Legendre quadrature rules
