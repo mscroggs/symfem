@@ -6,7 +6,7 @@ import github
 
 access_key = sys.argv[-1]
 
-git = github.Github(access_key)
+git = github.Github(auth=github.Auth.Token(access_key))
 
 symfem = git.get_repo("mscroggs/symfem")
 branch = symfem.get_branch("main")
