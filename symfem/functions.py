@@ -108,7 +108,7 @@ def _check_equal(first: SympyFormat, second: SympyFormat) -> bool:
 class Function(ABC):
     """A function."""
 
-    def __init__(self, scalar: bool = False, vector: bool = False, matrix: bool = False):
+    def __init__(self, scalar: bool = False, vector: bool = False, matrix: bool = False) -> None:
         """Create a function.
 
         Args:
@@ -122,51 +122,51 @@ class Function(ABC):
         self.is_matrix = matrix
 
     @abstractmethod
-    def __add__(self, other: typing.Any):
+    def __add__(self, other: typing.Any) -> typing.Any:
         """Add."""
 
     @abstractmethod
-    def __radd__(self, other: typing.Any):
+    def __radd__(self, other: typing.Any) -> typing.Any:
         """Add."""
 
     @abstractmethod
-    def __sub__(self, other: typing.Any):
+    def __sub__(self, other: typing.Any) -> typing.Any:
         """Subtract."""
 
     @abstractmethod
-    def __rsub__(self, other: typing.Any):
+    def __rsub__(self, other: typing.Any) -> typing.Any:
         """Subtract."""
 
     @abstractmethod
-    def __neg__(self):
+    def __neg__(self) -> typing.Any:
         """Negate."""
 
     @abstractmethod
-    def __truediv__(self, other: typing.Any):
+    def __truediv__(self, other: typing.Any) -> typing.Any:
         """Divide."""
 
     @abstractmethod
-    def __rtruediv__(self, other: typing.Any):
+    def __rtruediv__(self, other: typing.Any) -> typing.Any:
         """Divide."""
 
     @abstractmethod
-    def __mul__(self, other: typing.Any):
+    def __mul__(self, other: typing.Any) -> typing.Any:
         """Multiply."""
 
     @abstractmethod
-    def __rmul__(self, other: typing.Any):
+    def __rmul__(self, other: typing.Any) -> typing.Any:
         """Multiply."""
 
     @abstractmethod
-    def __matmul__(self, other: typing.Any):
+    def __matmul__(self, other: typing.Any) -> typing.Any:
         """Multiply."""
 
     @abstractmethod
-    def __rmatmul__(self, other: typing.Any):
+    def __rmatmul__(self, other: typing.Any) -> typing.Any:
         """Multiply."""
 
     @abstractmethod
-    def __pow__(self, other: typing.Any):
+    def __pow__(self, other: typing.Any) -> typing.Any:
         """Raise to a power."""
 
     @abstractmethod
@@ -186,7 +186,7 @@ class Function(ABC):
         """
 
     @abstractmethod
-    def subs(self, vars: AxisVariables, values: Function | _ValuesToSubstitute):
+    def subs(self, vars: AxisVariables, values: Function | _ValuesToSubstitute) -> typing.Any:
         """Substitute values into the function.
 
         Args:
@@ -198,7 +198,7 @@ class Function(ABC):
         """
 
     @abstractmethod
-    def diff(self, variable: sympy.core.symbol.Symbol):
+    def diff(self, variable: sympy.core.symbol.Symbol) -> Function:
         """Differentiate the function.
 
         Args:
@@ -209,7 +209,7 @@ class Function(ABC):
         """
 
     @abstractmethod
-    def directional_derivative(self, direction: PointType):
+    def directional_derivative(self, direction: PointType) -> Function:
         """Compute a directional derivative.
 
         Args:
@@ -220,7 +220,7 @@ class Function(ABC):
         """
 
     @abstractmethod
-    def jacobian_component(self, component: tuple[int, int]):
+    def jacobian_component(self, component: tuple[int, int]) -> Function:
         """Compute a component of the jacobian.
 
         Args:
@@ -231,7 +231,7 @@ class Function(ABC):
         """
 
     @abstractmethod
-    def jacobian(self, dim: int):
+    def jacobian(self, dim: int) -> Function:
         """Compute the jacobian.
 
         Args:
@@ -242,7 +242,7 @@ class Function(ABC):
         """
 
     @abstractmethod
-    def dot(self, other_in: FunctionInput):
+    def dot(self, other_in: FunctionInput) -> typing.Any:
         """Compute the dot product with another function.
 
         Args:
@@ -253,7 +253,7 @@ class Function(ABC):
         """
 
     @abstractmethod
-    def cross(self, other_in: FunctionInput):
+    def cross(self, other_in: FunctionInput) -> Function:
         """Compute the cross product with another function.
 
         Args:
@@ -264,7 +264,7 @@ class Function(ABC):
         """
 
     @abstractmethod
-    def div(self):
+    def div(self) -> Function:
         """Compute the div of the function.
 
         Returns:
@@ -280,7 +280,7 @@ class Function(ABC):
         """
 
     @abstractmethod
-    def curl(self):
+    def curl(self) -> Function:
         """Compute the curl of the function.
 
         Returns:
@@ -288,7 +288,7 @@ class Function(ABC):
         """
 
     @abstractmethod
-    def norm(self):
+    def norm(self) -> typing.Any:
         """Compute the norm of the function.
 
         Returns:
@@ -346,7 +346,7 @@ class Function(ABC):
             int | sympy.core.expr.Expr,
             int | sympy.core.expr.Expr,
         ],
-    ):
+    ) -> Function:
         """Integrate the function.
 
         Args:
@@ -357,7 +357,7 @@ class Function(ABC):
         """
         raise AttributeError(f"'{self.__class__.__name__}' object has no attribute 'integrate'")
 
-    def det(self):
+    def det(self) -> typing.Any:
         """Compute the determinant.
 
         Returns:
@@ -365,7 +365,7 @@ class Function(ABC):
         """
         raise AttributeError(f"'{self.__class__.__name__}' object has no attribute 'det'")
 
-    def transpose(self):
+    def transpose(self) -> typing.Any:
         """Compute the transpose.
 
         Returns:
@@ -393,7 +393,7 @@ class Function(ABC):
         value_scale: sympy.core.expr.Expr = one,
         plot_options: dict[str, typing.Any] | None = None,
         **kwargs: typing.Any,
-    ):
+    ) -> None:
         """Plot the function.
 
         Args:
@@ -461,7 +461,7 @@ class Function(ABC):
         img: typing.Any,
         value_scale: sympy.core.expr.Expr = one,
         n: int = 6,
-    ):
+    ) -> None:
         """Plot the function's values.
 
         Args:
@@ -472,7 +472,7 @@ class Function(ABC):
         """
         raise ValueError(f"Cannot plot function of type '{self.__class__.__name__}'")
 
-    def __len__(self):
+    def __len__(self) -> int:
         """Compute the determinant."""
         raise TypeError(f"object of type '{self.__class__.__name__}' has no len()")
 
@@ -529,7 +529,7 @@ class ScalarFunction(Function):
 
     _f: sympy.core.expr.Expr
 
-    def __init__(self, f: float | sympy.core.expr.Expr):
+    def __init__(self, f: float | sympy.core.expr.Expr) -> None:
         """Create a scalar-valued function.
 
         Args:
@@ -612,11 +612,11 @@ class ScalarFunction(Function):
             return ScalarFunction(other * self._f)
         return NotImplemented
 
-    def __matmul__(self, other: typing.Any):
+    def __matmul__(self, other: typing.Any) -> ScalarFunction:
         """Multiply."""
         return NotImplemented
 
-    def __rmatmul__(self, other: typing.Any):
+    def __rmatmul__(self, other: typing.Any) -> ScalarFunction:
         """Multiply."""
         return NotImplemented
 
@@ -739,7 +739,7 @@ class ScalarFunction(Function):
 
         raise NotImplementedError()
 
-    def cross(self, other_in: FunctionInput):
+    def cross(self, other_in: FunctionInput) -> Function:
         """Compute the cross product with another function.
 
         Args:
@@ -750,7 +750,7 @@ class ScalarFunction(Function):
         """
         raise ValueError("Cannot cross a scalar-valued function.")
 
-    def div(self):
+    def div(self) -> Function:
         """Compute the div of the function.
 
         Returns:
@@ -766,7 +766,7 @@ class ScalarFunction(Function):
         """
         return VectorFunction([self.diff(x[i]) for i in range(dim)])
 
-    def curl(self):
+    def curl(self) -> Function:
         """Compute the curl of the function.
 
         Returns:
@@ -839,7 +839,7 @@ class ScalarFunction(Function):
         img: typing.Any,
         value_scale: sympy.core.expr.Expr = one,
         n: int = 6,
-    ):
+    ) -> None:
         """Plot the function's values.
 
         Args:
@@ -949,12 +949,13 @@ class VectorFunction(Function):
     """A vector-valued function."""
 
     _vec: list[ScalarFunction]
+    iter_n: int
 
     def __init__(
         self,
         vec: tuple[Function | int | sympy.core.expr.Expr, ...]
         | list[Function | int | sympy.core.expr.Expr],
-    ):
+    ) -> None:
         """Create a vector-valued function.
 
         Args:
@@ -974,7 +975,7 @@ class VectorFunction(Function):
             list[tuple[tuple[sympy.core.expr.Expr, ...], VectorFunction, float]],
         ] = {}
 
-    def __len__(self):
+    def __len__(self) -> int:
         """Get the length of the vector."""
         return len(self._vec)
 
@@ -1139,7 +1140,7 @@ class VectorFunction(Function):
         """
         return VectorFunction([i.diff(variable) for i in self._vec])
 
-    def directional_derivative(self, direction: PointType):
+    def directional_derivative(self, direction: PointType) -> Function:
         """Compute a directional derivative.
 
         Args:
@@ -1150,7 +1151,7 @@ class VectorFunction(Function):
         """
         raise NotImplementedError()
 
-    def jacobian_component(self, component: tuple[int, int]):
+    def jacobian_component(self, component: tuple[int, int]) -> Function:
         """Compute a component of the jacobian.
 
         Args:
@@ -1280,12 +1281,12 @@ class VectorFunction(Function):
         """
         return VectorFunction([f.integral(domain, vars, dummy_vars) for f in self._vec])
 
-    def __iter__(self):
+    def __iter__(self) -> typing.Iterator[ScalarFunction]:
         """Get iterable."""
         self.iter_n = 0
         return self
 
-    def __next__(self):
+    def __next__(self) -> ScalarFunction:
         """Get next item."""
         if self.iter_n < len(self._vec):
             self.iter_n += 1
@@ -1299,7 +1300,7 @@ class VectorFunction(Function):
         img: typing.Any,
         value_scale: sympy.core.expr.Expr = one,
         n: int = 6,
-    ):
+    ) -> None:
         """Plot the function's values.
 
         Args:
@@ -1363,7 +1364,7 @@ class MatrixFunction(Function):
         | list[tuple[Function | int | sympy.core.expr.Expr, ...]]
         | list[list[Function | int | sympy.core.expr.Expr]]
         | sympy.matrices.dense.MutableDenseMatrix,
-    ):
+    ) -> None:
         """Create a matrix-valued function.
 
         Args:
@@ -1714,7 +1715,7 @@ class MatrixFunction(Function):
             )
         )
 
-    def directional_derivative(self, direction: PointType):
+    def directional_derivative(self, direction: PointType) -> Function:
         """Compute a directional derivative.
 
         Args:
@@ -1725,7 +1726,7 @@ class MatrixFunction(Function):
         """
         raise NotImplementedError()
 
-    def jacobian_component(self, component: tuple[int, int]):
+    def jacobian_component(self, component: tuple[int, int]) -> Function:
         """Compute a component of the jacobian.
 
         Args:
@@ -1736,7 +1737,7 @@ class MatrixFunction(Function):
         """
         raise NotImplementedError()
 
-    def jacobian(self, dim: int):
+    def jacobian(self, dim: int) -> Function:
         """Compute the jacobian.
 
         Args:
@@ -1770,7 +1771,7 @@ class MatrixFunction(Function):
 
         raise NotImplementedError()
 
-    def cross(self, other_in: FunctionInput):
+    def cross(self, other_in: FunctionInput) -> Function:
         """Compute the cross product with another function.
 
         Args:
@@ -1781,7 +1782,7 @@ class MatrixFunction(Function):
         """
         raise ValueError("Cannot cross a matrix-valued function.")
 
-    def div(self):
+    def div(self) -> Function:
         """Compute the div of the function.
 
         Returns:
@@ -1797,7 +1798,7 @@ class MatrixFunction(Function):
         """
         raise ValueError("Cannot compute the grad of a matrix-valued function.")
 
-    def curl(self):
+    def curl(self) -> Function:
         """Compute the curl of the function.
 
         Returns:
